@@ -7,6 +7,7 @@ from app.core.config import get_settings
 from app.db.base import Base
 from app.models.runbook_chunk import RunbookChunk
 from app.models.incident import Incident
+from app.models.investigation import Investigation
 
 config = context.config
 

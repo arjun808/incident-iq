@@ -11,7 +11,9 @@ class InvestigationState(TypedDict, total=False):
     result: dict
     evidence_valid: bool
     validation_errors: list[str]
-    attempts
+    attempts:int
+    review_status: str
+    review_reason: str
 
 
 def retrieve_node(state: InvestigationState):
@@ -63,6 +65,23 @@ def validate_evidence_node(state: InvestigationState):
         "validation_errors": errors
     }
 
+def review_node(state: InvestigationState):
+    if not state["evidence_valid"]:
+        return {
+            "review_status": "needs_more_evidence",
+            "review_reason": "Evidence validation failed"
+        }
+
+    if state["result"]["confidence"] == "low":
+        return {
+            "review_status": "needs_more_evidence",
+            "review_reason": "Investigation confidence is low"
+        }
+
+    return {
+        "review_status": "awaiting_approval",
+        "review_reason": "Diagnosis ready for engineer review"
+    }
 
 def route_after_validation(state: InvestigationState):
     if state["evidence_valid"]:
@@ -75,23 +94,32 @@ def route_after_validation(state: InvestigationState):
 
 workflow = StateGraph(InvestigationState)
 
+# Register nodes
 workflow.add_node("retrieve", retrieve_node)
 workflow.add_node("analyze", analyze_node)
 workflow.add_node("validate", validate_evidence_node)
+workflow.add_node("review", review_node)
 
+# Define execution flow
 workflow.add_edge(START, "retrieve")
 workflow.add_edge("retrieve", "analyze")
 workflow.add_edge("analyze", "validate")
+
+# Conditional routing
 workflow.add_conditional_edges(
     "validate",
     route_after_validation,
     {
         "retry": "analyze",
-        "finish": END
+        "finish": "review"
     }
 )
 
+workflow.add_edge("review", END)
+
+# Compile executable graph
 investigation_graph = workflow.compile()
+
 
 
 if __name__ == "__main__":

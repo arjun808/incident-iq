@@ -15,7 +15,10 @@ class Incident(Base):
         primary_key=True,
         default=uuid4
     )
-
+    investigation_attempt_id: Mapped[UUID | None] = mapped_column(
+    PG_UUID(as_uuid=True),
+    nullable=True
+)
     title: Mapped[str] = mapped_column(String(255))
     service: Mapped[str] = mapped_column(String(100))
     logs: Mapped[list[dict]] = mapped_column(JSONB)
