@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine, text
 from app.core.config import get_settings
+from sqlalchemy.orm import sessionmaker
 
 settings = get_settings()
 
@@ -12,6 +13,12 @@ engine = create_engine(
     pool_pre_ping=True,
     pool_size=3,
     max_overflow=2
+)
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    expire_on_commit=False
 )
 
 

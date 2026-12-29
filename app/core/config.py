@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     embedding_model: str = "models/gemini-embedding-001"
     embedding_dimension: int = 768
     database_url: SecretStr
+    database_url_unpooled: SecretStr
 
     model_config = SettingsConfigDict(
         env_file=".env",
