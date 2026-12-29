@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     embedding_dimension: int = 768
     database_url: SecretStr
     database_url_unpooled: SecretStr
+    chat_model: str = "gemini-3.5-flash-lite"
 
     model_config = SettingsConfigDict(
         env_file=".env",

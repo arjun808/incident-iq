@@ -6,6 +6,7 @@ from sqlalchemy import create_engine, pool
 from app.core.config import get_settings
 from app.db.base import Base
 from app.models.runbook_chunk import RunbookChunk
+from app.models.incident import Incident
 
 config = context.config
 
