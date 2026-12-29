@@ -1,0 +1,20 @@
+from functools import lru_cache
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    google_api_key: SecretStr
+    embedding_model: str = "models/gemini-embedding-001"
+    embedding_dimension: int = 768
+    database_url: SecretStr
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore"
+    )
+
+
+@lru_cache(maxsize=1)
+def get_settings():
+    return Settings()
